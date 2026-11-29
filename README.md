@@ -10,12 +10,12 @@ Sits at the confluence of the Sahyadri, the Arabian Sea, and the delta plains of
 Analysis of Raw data gives rise to a couple of hypothesis:
 
 **H1 — ENSO-Driven Tail Amplification & Compound Depletion Risk**
->Hypothesis:*Warm ENSO phases (El Nino) shift coastal rainfall from frequent moderate showers toward fewer, heavy-tailed cloudbursts that scale non-stationarily with lagged ONI. Because finite soil infiltration caps convert intense downpours into lost surface runoff, stationary models systematically underprice extreme storm return levels and understate pre-summer "Day Zero" reservoir depletion risk in Surathkal.
+>Hypothesis: El Nino shifts coastal rainfall from frequent moderate showers toward fewer, heavy-tailed cloudbursts, causing extreme surface runoff. Thus, making it a dual menance for the water table in Surathkal.
 
->Exploratory Evidence : Across `JJAS` (1980–2025, `+2`-month ONI lag), rainy-day frequency (`> 2.5 mm`) drops from **87.9%** in La Niña to **83.2%** in El Niño, while conditional 99th-percentile intensity rises from **67.64 mm** to **84.30 mm** (`Plots 1 & 2`). The semi-log survival curve confirms heavy upper-tail decay past **60–80 mm/day**, with El Niño exceeding **80 mm/day** on **1.35%** of wet days (>5× La Niña's **0.26%**), and concentrating **14.99%** of annual rainfall into the top 5 storm days versus **13.89%** in Neutral years (`Plot 4`).
+>Exploratory Evidence : Across `JJAS`, rainy-day frequency (`> 2.5 mm`) drops from **87.9%** in La Niña to **83.2%** in El Niño, while conditional 99th-percentile intensity rises from **67.64 mm** to **84.30 mm** (`Plots 1 & 2`). The semi-log survival curve confirms heavy upper-tail decay past **60–80 mm/day**, with El Niño exceeding **80 mm/day** on **1.35%** of wet days (>5× La Niña's **0.26%**), and concentrating **14.99%** of annual rainfall into the top 5 storm days versus **13.89%** in Neutral years (`Plot 4`).
 
 **H2 — Seasonal Regime Separation** 
->Hypothesis: Coastal Karnataka mixes two physically distinct precipitation processes—sustained orographic monsoon rainfall (`JJAS`) and isolated cyclonic transition spikes (`May` and `October`)—that violate identical-distribution assumptions if pooled into a single tail model.
+>Hypothesis: Coastal Karnataka mixes two physically distinct precipitation processes 1. SW monsoon supported orographic monsoon rainfall (`JJAS`) and 2. Isolated cyclonic transition spikes (`May` and `October`).
 
 >Exploratory Proof: `JJAS` dominates cumulative volume (peaking at **668.4 mm/mo** in July) with daily maxima bounded at **127.6 mm**, whereas May (**258.4 mm/day**) and October (**231.4 mm/day**) produce single-day spikes more than double any `JJAS` peak despite low monthly averages (`Plot 3`).
 
