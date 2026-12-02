@@ -5,7 +5,9 @@ import urllib.request
 import numpy as np
 import matplotlib.pyplot as plt
 
-CSV_PATH="MlrRaindata.csv"
+os.makedirs("Data", exist_ok=True)
+
+CSV_PATH="Data/MlrRaindata.csv"
 URL = "https://archive-api.open-meteo.com/v1/archive?latitude=12.9141&longitude=74.8560&start_date=1980-01-01&end_date=2025-12-31&daily=precipitation_sum&timezone=Asia%2FKolkata"
 
 if not os.path.exists(CSV_PATH):
@@ -27,7 +29,7 @@ else:
             rain.append(float(row["precip_mm"]))
 
 
-CSV_PATH1 = "NoaaOniData.csv"
+CSV_PATH1 = "Data/NoaaOniData.csv"
 URL1 = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 
 CENTER_MONTH = {

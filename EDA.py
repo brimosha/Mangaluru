@@ -10,8 +10,8 @@ PALETTE = {"La Nina": "#49a1db", "Neutral": "#D1D9E3", "El Nino": "#fa7611"}
 PHASES = ["La Nina", "Neutral", "El Nino"]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-df = pd.read_csv("MlrRaindata.csv")
-oni = pd.read_csv("NoaaOniData.csv")
+df = pd.read_csv("Data/MlrRaindata.csv")
+oni = pd.read_csv("Data/NoaaOniData.csv")
 
 df["date"] = pd.to_datetime(df["date"])
 df["year"] = df["date"].dt.year
