@@ -31,9 +31,9 @@ Now, For the actual modelling part:
 
 ## Modeling Methodology
 
-1. **Causal End-of-Window ONI Interpolation:** Anchors 3-month ONI windows to their end date (`+ MonthEnd(2)`) and linearly interpolates daily values, eliminating overnight month-boundary step jumps and future look-ahead leakage.
+1. **Causal End-of-Window ONI Interpolation:** Anchors 3-month ONI windows to their end date (`+ MonthEnd(2)`) and linearly interpolates daily values, eliminating temporal leakage.
 2. **Quasi-Newton BFGS & Numerical Hessian:** Fits the GPD via Maximum Likelihood using BFGS (`12` iterations) with a `1e12` support barrier, then inverts a finite-difference Hessian ($\Sigma = H^{-1}$) for parameter SEs and Delta-method 95% CIs.
-3. **Seasonal Regime Separation (`JJAS`, $n_y = 122$):** Isolates June–September orographic monsoon rainfall from May/October cyclonic outliers so the Peaks-Over-Threshold tail is not distorted by mixed weather regimes.
+3. **Seasonal Regime Separation (`JJAS`, $n_y = 122$):** Isolates June–September orographic monsoon rainfall from May/October cyclonic outliers so the Peaks-Over-Threshold tail is not distorted by mixed weather regimes.(H2)
 4. **Threshold Selection ($u = 60\text{ mm/day}$):** Selected where the Mean Residual Life plot enters a linear regime, balancing asymptotic GPD validity against variance (`165` exceedances, $\zeta_u = 2.94\%$).
 5. **Log-Linear Scale Parameterization ($\sigma(E) = e^{\beta_0 + \beta_1 E}$):** Guarantees strictly positive scale across all ONI values while holding shape $\xi$ constant to avoid small-sample tail instability.
 6. **Likelihood Ratio Test ($\chi^2_1$) & Upper-Tail Functions:** Tests ENSO significance via deviance $D = 2(\text{NLL}_0 - \text{NLL}_1) = 8.0827$ ($p = 0.0045$) and evaluates extreme probabilities with `.sf()` / `.isf()` to avoid floating-point tail precision loss.
