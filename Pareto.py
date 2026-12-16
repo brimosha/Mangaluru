@@ -1,30 +1,28 @@
+import os
+import sys
+sys.dont_write_bytecode = True
 import numpy as np, pandas as pd, matplotlib.pyplot as plt
 from scipy.optimize import minimize
 from scipy.stats import genpareto, norm, chi2
+from functools import partial
+import Robustness as RB
 
-rain = pd.read_csv("Data/MlrRaindata.csv", parse_dates=["date"])
-oni = pd.read_csv("Data/NoaaOniData.csv")
-oni_end = pd.to_datetime(dict(year=oni["year"], month=oni["center_month"], day=1)) + pd.offsets.MonthEnd(2)
-rain["oni"] = np.interp(rain["date"].astype("int64"), oni_end.astype("int64"), oni["oni"])
-rain["month"], rain["year"] = rain["date"].dt.month, rain["date"].dt.year
+os.makedirs("Plots", exist_ok=True)
 
-jjas = rain[rain["month"].isin([6, 7, 8, 9])].copy()
+rain, jjas = RB.rain.copy(), RB.jjas.copy()
 R, E = jjas["precip_mm"].to_numpy(), jjas["oni"].to_numpy()
 u, n_y = 60, 122
 y, E_exc = R[R > u] - u, E[R > u]
 zeta_u = len(y) / len(R)
 
-nll1 = lambda p: -np.sum(lp) if np.all(np.isfinite(lp := genpareto.logpdf(y, p[2], scale=np.exp(p[0] + p[1] * E_exc)))) else 1e12
-nll0 = lambda p: -np.sum(lp) if np.all(np.isfinite(lp := genpareto.logpdf(y, p[1], scale=np.exp(p[0])))) else 1e12
-res1 = minimize(nll1, [np.log(y.mean()), 0, 0.1])
+res1 = RB.fit(y, E_exc, True)
+res0 = RB.fit(y, E_exc, False)
 b0, b1, xi = res1.x
-D = 2 * (minimize(nll0, [np.log(y.mean()), 0.1]).fun - res1.fun)
-
-eps, I3 = 1e-5, np.eye(3)
-H = [[(nll1(res1.x + I3[i]*eps + I3[j]*eps) - nll1(res1.x + I3[i]*eps - I3[j]*eps)
-       - nll1(res1.x - I3[i]*eps + I3[j]*eps) + nll1(res1.x - I3[i]*eps - I3[j]*eps)) / (4 * eps**2)
-      for j in range(3)] for i in range(3)]
-cov = np.linalg.inv(H)
+D = 2 * (res0.fun - res1.fun)
+I3 = np.eye(3)
+cov = np.linalg.inv(RB.hessian(
+    partial(RB.nll, y=y, E=E_exc, with_oni=True), res1.x, eps=1e-5
+))
 
 fig, ax = plt.subplots(3, 2, figsize=(13, 13))
 
@@ -47,16 +45,33 @@ ax[0, 1].set(title="2. Return Level Comparison", xlabel="Return Period (Years)",
 oni_g = np.linspace(-1.5, 2)
 for yr, col in [(10, "C0"), (50, "C1"), (100, "C3")]:
     q = 1 / (yr * n_y * zeta_u)
-    rl_fn = lambda p: genpareto.isf(q, p[2], u, np.exp(p[0] + p[1] * oni_g))
-    rl = rl_fn(res1.x)
-    g = np.column_stack([(rl_fn(res1.x + I3[k]*1e-6) - rl_fn(res1.x - I3[k]*1e-6)) / 2e-6 for k in range(3)])
+    def return_level_curve(parameters):
+        return genpareto.isf(
+            q, parameters[2], u,
+            np.exp(parameters[0] + parameters[1] * oni_g),
+        )
+
+    rl = return_level_curve(res1.x)
+    g = np.column_stack([
+        (return_level_curve(res1.x + I3[k] * 1e-6)
+         - return_level_curve(res1.x - I3[k] * 1e-6)) / 2e-6
+        for k in range(3)
+    ])
     se = np.sqrt(np.einsum("ni,ij,nj->n", g, cov, g))
     ax[1, 0].plot(oni_g, rl, color=col, label=f"{yr}-yr Return Level")
     ax[1, 0].fill_between(oni_g, rl - 1.96 * se, rl + 1.96 * se, color=col, alpha=0.15)
 ax[1, 0].set(title="3. [H1] GPD Return Levels vs ONI (±95% CI)", xlabel="NOAA ONI (°C)", ylabel="Extreme Rain (mm/day)"); ax[1, 0].legend()
 
 #4. [H2]Seasonal Regime Separation
-ms = rain.groupby("month")["precip_mm"].agg(vol=lambda s: s.sum() / rain["year"].nunique(), dmax="max", p99=lambda s: np.percentile(s, 99))
+monthly_rows = []
+for month, group in rain.groupby("month"):
+    monthly_rows.append({
+        "month": month,
+        "vol": group["precip_mm"].sum() / rain["year"].nunique(),
+        "dmax": group["precip_mm"].max(),
+        "p99": np.percentile(group["precip_mm"], 99),
+    })
+ms = pd.DataFrame(monthly_rows).set_index("month")
 m = np.arange(1, 13)
 ax[1, 1].bar(m, ms["vol"], color=["#c6dbef"]*4 + ["#e6550d"] + ["#3182bd"]*4 + ["#e6550d"] + ["#c6dbef"]*2, label="Monthly Vol (mm)")
 ax[1, 1].set(title="4. [H2] Orographic Volume vs Cyclonic Spikes", xlabel="Month", ylabel="Mean Monthly Rain (mm)", xticks=m)
@@ -86,7 +101,8 @@ ax[2, 1].fill_between(th, mrl[:, 0] - 1.96 * mrl[:, 1], mrl[:, 0] + 1.96 * mrl[:
 ax[2, 1].axvline(u, color="C1", ls="--", label="Threshold u=60 mm")
 ax[2, 1].set(title="6. [EVT] Mean Residual Life Plot", xlabel="Threshold u (mm/day)", ylabel="Mean Excess (mm)"); ax[2, 1].legend()
 
-plt.tight_layout(); plt.savefig("GPDplots.png")
+plt.tight_layout()
+plt.savefig("Plots/GPDplots.png", bbox_inches="tight")
 
 print("LRT chi2(1):", D, "p:", chi2.sf(D, 1), "Exceedances:", len(y), "/", len(R), "zeta_u:", zeta_u)
 print("Params (b0, b1, xi):", res1.x, "SE:", np.sqrt(np.diag(cov)))
