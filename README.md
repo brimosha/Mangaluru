@@ -1,35 +1,11 @@
 # Mangaluru
-Sits at the confluence of the Sahyadri, the Arabian Sea, and the delta plains of the Netravati and surrounding rivers. It naturally receives plenty of rain from the SW monsoon, but still faces a water crisis, sometimes extreme in non-monsoon months. This is primarily because of its laterite soil, and the same is expected to increase severalfold because of the El Niño this year.
+Sits at the confluence of the Sahyadri, the Arabian Sea, and the delta plains of the Netravati and surrounding rivers. This project examines extreme rainfall and exploratory water-balance scenarios for Mangaluru and Surathkal. In the IMD rainfall analysis, no ONI effect on GPD tail scale is detectable; the Monte Carlo gives nearly equal potential recharge for El Niño and Neutral templates (about 2,137 mm per JJAS season).
 
-1.I attempt to use past daily rainfall from the IMD 0.25° grid and reference evapotranspiration (ET0) from the Open-Meteo Historical Weather Archive (ERA5 reanalysis) for Mangaluru and surrounding areas to model extreme rainfall behavior and predict rain risk.
+1. I use past daily rainfall from the IMD 0.25° grid and reference evapotranspiration (ET0) from the Open-Meteo Historical Weather Archive (ERA5 reanalysis) to model rainfall extremes and scenario water balance.
 
-2.I also take NOAA data to incorporate the El Niño and the sharp rise in it to model a non-stationary extreme rainfall system and compare it with the historical rainfall modeling, while analyzing why these systems are very inefficient or inaccurate for the coastal Karnataka region, especially because of the laterite soil.
+2. I use NOAA climate indices to test whether ENSO and IOD relate to extreme-rainfall occurrence or size, fit both POT/GPD and block-maxima/GEV models, and compare their results.
 
-3.Then I also run a Monte Carlo simulation with variance reduction to assess water depletion risk for the Surathkal region broadly and also for my own college, NITK Surathkal, under the modeled rainfall system.
-
-Analysis of Raw data gives rise to a couple of hypothesis:
-
-**H1 — ENSO-Driven Tail Amplification & Compound Depletion Risk**
->Hypothesis: El Nino shifts coastal rainfall from frequent moderate showers toward fewer, heavy-tailed cloudbursts, causing extreme surface runoff. Thus, making it a dual menance for the water table in Surathkal.
-
->Exploratory Evidence : Across `JJAS`, rainy-day frequency (`> 2.5 mm`) drops from **87.9%** in La Niña to **83.2%** in El Niño, while conditional 99th-percentile intensity rises from **67.64 mm** to **84.30 mm** (`Plots 1 & 2`). The semi-log survival curve confirms heavy upper-tail decay past **60–80 mm/day**, with El Niño exceeding **80 mm/day** on **1.35%** of wet days (>5× La Niña's **0.26%**), and concentrating **14.99%** of annual rainfall into the top 5 storm days versus **13.89%** in Neutral years (`Plot 4`).
-
-**H2 — Seasonal Regime Separation**
->Hypothesis: Coastal Karnataka mixes two physically distinct precipitation processes 1. SW monsoon supported orographic monsoon rainfall (`JJAS`) and 2. Isolated cyclonic transition spikes (`May` and `October`).
-
->Exploratory Proof: `JJAS` dominates cumulative volume (peaking at **668.4 mm/mo** in July) with daily maxima bounded at **127.6 mm**, whereas May (**258.4 mm/day**) and October (**231.4 mm/day**) produce single-day spikes more than double any `JJAS` peak despite low monthly averages (`Plot 3`).
-
-
-| ENSO Regime | JJAS Wet Days (>2.5 mm) | Rainy-Day Freq (%) | Mean Wet Rain (mm) | 95th Pct Wet (mm) | 99th Pct Wet (mm) | P(R > 80 mm \| Wet) | Top-5 Days Share (%) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **La Niña** | 779 | 87.9% | 18.43 | 52.73 | 67.64 | 0.26% | 14.56% |
-| **Neutral** | 3,086 | 84.4% | 19.26 | 54.90 | 81.61 | 1.07% | 13.89% |
-| **El Niño** | 889 | 83.2% | 19.87 | 57.56 | 84.30 | 1.35% | 14.99% |
-
-**The introduction above is restored from the earlier README, with item 1's
-data-source wording updated to match the current pipeline. Its exploratory
-figures describe the earlier ERA5 analysis; the updated IMD-primary analysis
-and current results follow below.**
+3. I run a Monte Carlo simulation with variance reduction to explore water-balance scenarios for Surathkal and NITK. Its outputs depend on historical templates and uncalibrated soil assumptions; they are not forecasts.
 
 ## Rainfall sources
 
@@ -62,20 +38,18 @@ and the `CSVs/rainfall_source_*.csv` tables.
 
 ## Current research hypotheses and results
 
-**H1 — ENSO and rainfall extremes**
+**H1 — ENSO effects on rainfall extremes and scenario water balance**
 
-> Does the distribution of heavy JJAS rainfall vary across ENSO phases, and
-> how would any differences affect runoff in the simplified bucket model?
+> Does ENSO materially alter heavy JJAS rainfall and the resulting runoff or
+> potential recharge in the simplified bucket model?
 
-The exploratory analysis separates rainy-day frequency from wet-day
-intensity and measures how much annual rainfall comes from the five wettest
-days. In JJAS, wet-day frequency is **80.8%** in La Niña years and **69.8%**
-in El Niño years. The conditional wet-day 99th percentiles are **149.29 mm**
-and **154.38 mm**, respectively; the Neutral estimate is **149.34 mm**.
-This descriptive contrast is not evidence of a causal ENSO response. EDA
-labels each day using its calendar-month ONI; Monte Carlo labels each season
-using its mean interpolated JJAS ONI. Both use inclusive ±0.5 thresholds.
-Full phase statistics are in [Detailed.md](./Detailed.md).
+The IMD POT/GPD analysis finds no detectable ONI effect on tail scale. In the
+Monte Carlo, mean potential recharge is nearly the same for El Niño and
+Neutral templates: **2,137** and **2,138 mm per JJAS season**, respectively.
+These scenario results do not establish an ENSO-driven change in water
+availability. EDA labels each day using its calendar-month ONI; Monte Carlo
+labels each season using its mean interpolated JJAS ONI. Both use inclusive
+±0.5 thresholds. Full phase statistics are in [Detailed.md](./Detailed.md).
 
 **H2 — Seasonal Regime Separation**
 
@@ -166,9 +140,13 @@ carried soil state. These capacities are scenario assumptions, not local
 laterite measurements. In the corrected reference run, mean El Niño runoff
 is **791 mm/season** versus **660 mm/season** for Neutral templates, while
 mean potential recharge is similar (**2,137** versus **2,138 mm/season**).
-The runoff contrast is a model outcome tied to occurrence and wetness
-templates, not evidence that the near-zero fitted ONI tail-scale coefficient
-causes the difference.
+Monte Carlo standard errors measure simulation noise conditional on the
+historical templates and model assumptions; they do not include uncertainty
+from estimating regimes with only **45 seasons**. The runoff contrast is
+therefore not an established regime effect. The reported `p_low_recharge`
+uses the simulation's overall 10th-percentile recharge as its cutoff, so
+`All` is 10% by construction (up to Monte Carlo variation); only differences
+between regimes are informative.
 
 ## Exploratory reservoir and groundwater scenario
 
@@ -204,6 +182,13 @@ The water-balance bucket uses a state-dependent capacity:
   of **1.5**.
 - Water-balance sensitivity: **30, 50, and 100 mm/day**.
 - Separate fixed-cap diagnostic: **25, 30, 40, 50, 60, 75, and 100 mm/day**.
+
+The sensitivity results show that potential recharge and runoff share are
+controlled almost entirely by the assumed wet-state infiltration cap
+(Spearman correlations **0.96** and **−1.00**, respectively). In the tail
+attribution check, removing the heavy-day tail changes potential recharge by
+less than **0.1%**. These are model-specific results under the 50 mm/day
+reference cap, not evidence that the cap is calibrated locally.
 
 For daily rainfall $R$, wet-state capacity $c$, and antecedent root-zone
 saturation $m$, the bucket sets capacity to
@@ -256,6 +241,11 @@ research scoping—not operational water-supply decisions.
 - [Plots/GPDplots.png](./Plots/GPDplots.png) checks the fitted tail, compares
   return levels, shows how the fitted level changes with ONI, and includes
   the threshold and infiltration-cap diagnostics.
+- [Plots/BayesianGPD.png](./Plots/BayesianGPD.png) compares stationary
+  Bayesian and conventional GPD fits, return levels, and predictive quantiles.
+  The stationary Bayesian fit matches the MLE closely; given the lack of a
+  detectable ONI tail effect, a non-stationary Bayesian version was not pursued
+  ([script](./BayesianGPD.py)).
 - [Plots/RainfallSourceComparison.png](./Plots/RainfallSourceComparison.png)
   compares the IMD grid with the archived Open-Meteo rainfall series.
 - [Plots/Extended.png](./Plots/Extended.png) compares GEV and POT, tests IOD,
@@ -294,6 +284,8 @@ Run commands from the repository root, in this order:
    quantile-matched POT comparisons.
 4. `python EDA.py` — creates the combined exploratory figure.
 5. `python Pareto.py` — runs the core POT/GPD analysis.
+   `python BayesianGPD.py` — optionally compares a stationary Bayesian GPD
+   with the conventional stationary MLE, without rerunning the bootstrap.
 6. `python Extended.py` — runs the GEV, IOD, exceedance-rate, and
    declustering checks.
 7. `python Robustness.py` — runs bootstrap, threshold, and cap checks.
