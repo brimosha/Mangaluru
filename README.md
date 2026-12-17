@@ -5,36 +5,8 @@ Sits at the confluence of the Sahyadri, the Arabian Sea, and the delta plains of
 
 2. I use NOAA climate indices to test whether ENSO and IOD relate to extreme-rainfall occurrence or size, fit both POT/GPD and block-maxima/GEV models, and compare their results.
 
-3. I run a Monte Carlo simulation with variance reduction to explore water-balance scenarios for Surathkal and NITK. Its outputs depend on historical templates and uncalibrated soil assumptions; they are not forecasts.
+3. I run a Monte Carlo simulation with variance reduction to explore water-balance scenarios for Surathkal and NITK. Its outputs are exploratory and conditional on historical templates and uncalibrated soil assumptions.
 
-## Rainfall sources
-
-The main rainfall analyses use the IMD 0.25° grid at 13.00°N, 74.75°E,
-about 15 km from the project point; it is not a campus gauge. The ERA5-labelled
-Open-Meteo rainfall series is archived at
-[`Data/Archive/MlrRaindata.csv`](./Data/Archive/MlrRaindata.csv) and retained
-for source comparison. ET0 remains from Open-Meteo. The saved comparison
-series was fetched before the API model was pinned; `Fetch.py` now explicitly
-requests ERA5 for any future download.
-
-Across 1980–2024, IMD and the archived series have daily correlation **0.647**
-(**0.463** on days both exceed 2.5 mm). IMD has mean JJAS rainfall of
-**3,153 mm/year**, versus **1,992 mm/year** for the archive series, and
-**708** versus **157** JJAS days above 60 mm/day. A descriptive split shows
-the archive series' mean annual total rising from **2,380 mm** in 1980–2016
-to **3,391 mm** in 2017–2024; IMD changes from **3,619** to **3,901 mm**.
-This does not establish a product discontinuity or a climate cause. A
-one-day shift does not improve the paired correlation materially
-(**0.647** at zero offset; **0.644** when pairing ERA5 day *d* with IMD day
-*d*+1).
-
-At a quantile-matched 97.14th percentile, the fitted thresholds are **60.0**
-mm/day for the archive and **110.8 mm/day** for IMD. The IMD ONI scale
-coefficient remains near zero ($\beta_1=-0.058$, $p=0.723$); the
-ERA5-labelled series gives $\beta_1=0.464$ ($p=0.0036$). The discrepancy is
-source sensitivity, not evidence that either product is more accurate at
-the project site. See [the comparison figure](./Plots/RainfallSourceComparison.png)
-and the `CSVs/rainfall_source_*.csv` tables.
 
 ## Current research hypotheses and results
 
@@ -46,9 +18,9 @@ and the `CSVs/rainfall_source_*.csv` tables.
 The IMD POT/GPD analysis finds no detectable ONI effect on tail scale. In the
 Monte Carlo, mean potential recharge is nearly the same for El Niño and
 Neutral templates: **2,137** and **2,138 mm per JJAS season**, respectively.
-These scenario results do not establish an ENSO-driven change in water
-availability. EDA labels each day using its calendar-month ONI; Monte Carlo
-labels each season using its mean interpolated JJAS ONI. Both use inclusive
+The similar modeled values provide little indication of an ENSO-driven change
+in water availability. EDA labels each day using its calendar-month ONI;
+Monte Carlo labels each season using its mean interpolated JJAS ONI. Both use inclusive
 ±0.5 thresholds. Full phase statistics are in [Detailed.md](./Detailed.md).
 
 **H2 — Seasonal Regime Separation**
@@ -61,8 +33,8 @@ from transition-month extremes: mean monthly rainfall peaks at **1,067.9 mm**
 in July, while May and October average **164.3 mm** and **206.7 mm**. The
 largest observed JJAS daily total is **294.3 mm**, compared with **277.7 mm**
 in May and **173.4 mm** in October. These statistics motivate the seasonal
-split; rainfall totals alone do not establish that the transition-month
-storms are caused by any particular process.
+split; attributing transition-month storms to a particular process requires
+evidence beyond these rainfall totals.
 
 ## Climate covariates and extreme-rainfall models
 
@@ -81,8 +53,8 @@ gives a likelihood-ratio $p$-value of **0.0815**, and adding ONI to IOD gives
 $p=0.6850$. An expanding, year-blocked comparison gives held-out GPD
 negative log-likelihoods of **4.520** per exceedance for ONI-only and
 **4.522** for ONI+IOD across **448** held-out exceedances. IOD adds negligible
-predictive improvement in this split; the results do not establish a causal
-or independent contribution.
+predictive improvement in this split; these results provide little support
+for an independent IOD contribution and do not establish causality.
 
 ### POT/GPD and block-maxima/GEV
 
@@ -107,8 +79,8 @@ the GEV location effect ($p=0.5166$) is significant. The high-ONI 100-year
 intervals are **259–410 mm/day** for POT and **241–414 mm/day** for GEV.
 After declustering, the 100-year high-ONI POT estimates are **301.6 mm/day**
 at gap $r=2$ and **284.9 mm/day** at $r=3$ (versus **326.9 mm/day** with no
-declustering). These wide, model-dependent estimates are not certain future
-rainfall amounts.
+declustering). These wide, model-dependent estimates are uncertain
+extrapolations of future rainfall.
 
 ## Seasonal water-balance simulation
 
@@ -121,8 +93,8 @@ before event amounts are redrawn from the fitted tail using **300 converged
 bootstrap parameter sets**. This prevents background and synthetic tails from being
 counted together. The daily bucket accounts for infiltration, root-zone
 storage, evapotranspiration, runoff, and drainage below the modeled root
-zone. That drainage is reported as **potential recharge**—an upper bound,
-not measured groundwater recharge.
+zone. That drainage is reported as **potential recharge**, an upper bound on
+recharge to the aquifer; aquifer recharge is unmeasured.
 
 Balanced sampling of seasons and parameter sets and antithetic random draws
 reduce repeat-to-repeat variability. In the 20-repeat benchmark, the
@@ -130,21 +102,20 @@ combined design reduced variability by factors of **2.29** for runoff,
 **2.38** for recharge, and **2.29** for runoff share; antithetic sampling
 alone increased it. No control-variate estimator is implemented. The
 simulation also reports Monte Carlo standard errors and seasonal
-interquartile ranges. These are seasonal scenario distributions, not
-forecasts for a particular future date.
+interquartile ranges. They summarize seasonal scenarios conditional on the
+model inputs; the simulation produces no date-specific rainfall forecast.
 
 The wet-state infiltration capacity is **50 mm/day** and increases by a
 factor of up to **1.5** when the root zone is dry. Thus, resampled heavy-day
 amounts can affect both runoff and potential recharge, depending on the
-carried soil state. These capacities are scenario assumptions, not local
-laterite measurements. In the corrected reference run, mean El Niño runoff
-is **791 mm/season** versus **660 mm/season** for Neutral templates, while
+carried soil state. These capacities remain uncalibrated because local
+laterite measurements are unavailable. In the corrected reference run, mean
+El Niño runoff is **791 mm/season** versus **660 mm/season** for Neutral templates, while
 mean potential recharge is similar (**2,137** versus **2,138 mm/season**).
 Monte Carlo standard errors measure simulation noise conditional on the
 historical templates and model assumptions; they do not include uncertainty
-from estimating regimes with only **45 seasons**. The runoff contrast is
-therefore not an established regime effect. The reported `p_low_recharge`
-uses the simulation's overall 10th-percentile recharge as its cutoff, so
+from estimating regimes with only **45 seasons**. Given the limited season sample, the runoff contrast remains uncertain. The
+reported `p_low_recharge` uses the simulation's overall 10th-percentile recharge as its cutoff, so
 `All` is 10% by construction (up to Monte Carlo variation); only differences
 between regimes are informative.
 
@@ -155,15 +126,16 @@ the 1980–2024 IMD rainfall series and matching ERA5 ET0. It tests how a
 **30 ML** reservoir might offset assumed demands of **0.3, 1.0, and 1.5 MLD**,
 with any remaining demand assigned to groundwater. These demand levels are
 scenario assumptions; a public report's 1 MLD figure is the NITKere
-filtration plant's capacity, not verified campus demand
+filtration plant's capacity, while campus demand remains unverified
 ([The Hindu](https://www.thehindu.com/news/cities/Mangalore/nitk-surathkal-starts-using-water-stocked-at-nitkere/article71560951.ece)).
 At the 1 MLD reference case, median annual groundwater pumping is **283 ML**
 and reservoir supply is **82 ML**; the median annual head-equivalent balance
 is **+0.65 m/year**. The reservoir start state uses a repeated-first-year
-spin-up, not observed operating history.
+spin-up because historical operating records are unavailable.
 
-The output is a sensitivity scenario, not a groundwater-level forecast. Its
-assumptions, equations, local well-data context, and dashboard explanations
+The output explores sensitivity across assumptions and provides no
+groundwater-level forecast. Its assumptions, equations, local well-data
+context, and dashboard explanations
 are in [Detailed.md](./Detailed.md). Results are saved in
 [CSVs/Groundwater_scenarios.csv](./CSVs/Groundwater_scenarios.csv) and the
 combined [Plots/GroundwaterDashboard.png](./Plots/GroundwaterDashboard.png).
@@ -188,7 +160,7 @@ controlled almost entirely by the assumed wet-state infiltration cap
 (Spearman correlations **0.96** and **−1.00**, respectively). In the tail
 attribution check, removing the heavy-day tail changes potential recharge by
 less than **0.1%**. These are model-specific results under the 50 mm/day
-reference cap, not evidence that the cap is calibrated locally.
+reference cap; local measurements have not been used to calibrate it.
 
 For daily rainfall $R$, wet-state capacity $c$, and antecedent root-zone
 saturation $m$, the bucket sets capacity to
@@ -215,22 +187,22 @@ longer record.
 
 | Limitation | Current handling and why | What would address it |
 | :--- | :--- | :--- |
-| **Rainfall is gridded, not a campus gauge record.** The IMD cell is about 15 km away; daily data hide storm intensity within the day. The archived Open-Meteo series also changes sharply after 2017, and its original model selection was not pinned. | IMD is primary; the archived series is retained for comparison. A one-day offset check and a descriptive 2017 split are reported, but neither validates the products or explains the archive-series change. | Compare with quality-controlled gauges; investigate the archive-series discontinuity and accumulation window; use hourly rainfall for heavy-storm and runoff analysis. |
+| **Rainfall comes from a grid cell rather than a campus gauge.** The IMD cell is about 15 km away; daily data hide storm intensity within the day. The archived Open-Meteo series also changes sharply after 2017, and its original model selection was not pinned. | IMD is primary; the archived series is retained for comparison. A one-day offset check and a descriptive 2017 split are reported, but neither validates the products or explains the archive-series change. | Compare with quality-controlled gauges; investigate the archive-series discontinuity and accumulation window; use hourly rainfall for heavy-storm and runoff analysis. |
 | **The extreme-value sample is short.** There are 45 JJAS seasons and 708 observations above the 60 mm/day POT threshold; return levels extrapolate beyond the record. | POT and GEV are compared; year-block intervals are wide, threshold checks extend through 120 mm/day, and declustered levels are reported separately. | Extend the record with verified station data, assess threshold stability and fit, and retain model-form and clustering uncertainty. |
-| **Heavy-rain occurrence and timing are not forecast.** Monte Carlo resamples event counts and dates from historical seasons and models their amounts separately. | Same-regime occurrence templates retain observed timing; background exceedances are replaced before simulated tail amounts are inserted. | With longer observations, fit and validate an occurrence model that preserves storm clustering. |
+| **Heavy-rain occurrence and timing come from historical templates.** Monte Carlo resamples event counts and dates from historical seasons and models their amounts separately. | Same-regime occurrence templates retain observed timing; background exceedances are replaced before simulated tail amounts are inserted. | With longer observations, fit and validate an occurrence model that preserves storm clustering. |
 | **ENSO and IOD do not provide independent, causal explanations.** ONI and IOD are correlated in the exceedance sample (Pearson 0.31, Spearman 0.33); high ONI +1.5 is slightly above the observed JJAS-mean maximum (+1.24). | Covariate combinations and chronological held-out prediction are compared without causal claims. | Test these relationships on longer, independent records and examine lagged/asymmetric effects with physical justification. |
-| **Laterite runoff has no measured fixed daily cutoff for Surathkal.** A daily cap cannot distinguish a short intense storm from the same total spread over hours, and real infiltration changes with wetness. | The 50 mm/day cap is an explicit placeholder, not a field threshold. Robustness and scenario runs vary it (including 30, 50, and 100 mm/day); potential recharge is labelled an upper-bound bucket output. | Obtain hourly rainfall, antecedent soil-moisture/rainfall, and local infiltration or runoff observations; calibrate a wetness-dependent rule against events. |
-| **Root-zone and recharge parameters are placeholders.** Storage capacity, vegetation response, and initial soil moisture are not calibrated; drainage below the bucket is not confirmed aquifer recharge. | Parameter sensitivity ranks the assumptions, and the output is called *potential recharge* rather than measured recharge. | Measure or source local soil-water retention and vegetation inputs, validate ET0, and compare modeled recharge timing with nearby well-level rises. |
-| **Local groundwater observations are sparse.** The Surathkal CGWB record is intermittent, not a daily NITK campus series. | It is cited as context, not used for calibration. | Obtain a regularly monitored, geolocated well record and align it with rainfall and pumping data. |
-| **Reservoir and demand inputs are incomplete.** The scenario assumes 30 ML capacity; catchment, operations, losses, and campus pumping share are not established, and 1 MLD is an assumed demand, not a measured value. | The scenario sends unmet assumed demand to groundwater and varies catchment and capture assumptions; it is not an operating model. | Use demand meters, reservoir inflow/storage records, source-specific pumping data, and a mapped catchment. |
-| **Head-equivalent changes are not water-table predictions.** Aquifer area and recharge fraction are unknown; the 0.25 specific-yield reference is not calibrated locally, and groundwater flows are simplified. | Results are relative balances across sensitivity ranges, not absolute depths; reservoir and aquifer footprints are kept separate for accounting. | Establish aquifer boundaries, baseline well levels, local specific yield, recharge, and natural-discharge estimates. |
-| **The reservoir replay is counterfactual.** NITKere did not operate over the 1980–2024 IMD rainfall period. | The groundwater mode is a scenario; reservoir storage is initialized by repeated-first-year spin-up, not operating history. | Validate with reservoir operation records and use realistic future weather and operating conditions. |
+| **Laterite runoff has no measured fixed daily cutoff for Surathkal.** A daily cap cannot distinguish a short intense storm from the same total spread over hours, and real infiltration changes with wetness. | The 50 mm/day cap is a placeholder pending a measured field threshold. Robustness and scenario runs vary it (including 30, 50, and 100 mm/day); potential recharge is labelled an upper-bound bucket output. | Obtain hourly rainfall, antecedent soil-moisture/rainfall, and local infiltration or runoff observations; calibrate a wetness-dependent rule against events. |
+| **Root-zone and recharge parameters are placeholders.** Storage capacity, vegetation response, and initial soil moisture remain uncalibrated; the destination of drainage below the bucket is unknown. | Parameter sensitivity ranks the assumptions; the output is reported as upper-bound *potential recharge*. | Measure or source local soil-water retention and vegetation inputs, validate ET0, and compare modeled recharge timing with nearby well-level rises. |
+| **Local groundwater observations are sparse.** The Surathkal CGWB record is intermittent and does not provide a daily NITK campus series. | The record provides context; calibration uses no groundwater observations. | Obtain a regularly monitored, geolocated well record and align it with rainfall and pumping data. |
+| **Reservoir and demand inputs are incomplete.** The scenario assumes 30 ML capacity; catchment, operations, losses, and campus pumping share are not established, and the 1 MLD demand is unmeasured. | The scenario sends unmet assumed demand to groundwater and varies catchment and capture assumptions. It does not represent actual reservoir operations. | Use demand meters, reservoir inflow/storage records, source-specific pumping data, and a mapped catchment. |
+| **Head-equivalent changes do not estimate water-table depth.** Aquifer area and recharge fraction are unknown; the 0.25 specific-yield reference lacks local calibration, and groundwater flows are simplified. | Results are relative balance equivalents across sensitivity ranges; they do not estimate absolute water levels. Reservoir and aquifer footprints are kept separate for accounting. | Establish aquifer boundaries, baseline well levels, local specific yield, recharge, and natural-discharge estimates. |
+| **The reservoir replay is counterfactual.** NITKere began operating after the 1980–2024 IMD rainfall period. | The groundwater scenario initializes storage with a repeated-first-year spin-up because historical operating records are unavailable. | Validate with reservoir operation records and use realistic future weather and operating conditions. |
 
-These are not all solved by adding more parameters. The highest-value next
-steps are local hourly rainfall and runoff observations, regularly measured
-groundwater levels, metered campus demand/pumping, and NITKere inflow and
-storage records. Until then, the scenario ranges are for sensitivity and
-research scoping—not operational water-supply decisions.
+The highest-value next steps are local hourly rainfall and runoff
+observations, regularly measured groundwater levels, metered campus
+demand/pumping, and NITKere inflow and storage records. Until then, use the
+scenario ranges for sensitivity and
+research scoping; they are unsuitable for operational water-supply decisions.
 
 ## Figures and interpretation
 
@@ -244,7 +216,8 @@ research scoping—not operational water-supply decisions.
 - [Plots/BayesianGPD.png](./Plots/BayesianGPD.png) compares stationary
   Bayesian and conventional GPD fits, return levels, and predictive quantiles.
   The stationary Bayesian fit matches the MLE closely; given the lack of a
-  detectable ONI tail effect, a non-stationary Bayesian version was not pursued
+  detectable ONI tail effect, the analysis did not extend to a non-stationary
+  Bayesian version
   ([script](./BayesianGPD.py)).
 - [Plots/RainfallSourceComparison.png](./Plots/RainfallSourceComparison.png)
   compares the IMD grid with the archived Open-Meteo rainfall series.
@@ -291,8 +264,8 @@ Run commands from the repository root, in this order:
 7. `python Robustness.py` — runs bootstrap, threshold, and cap checks.
 8. `python MonteCarlo.py` — runs the water-balance simulation; add
    `--benchmark` to compare sampling variability.
-9. `python Sensitivity.py` — separately compares outputs across the selected
-   hydrology ranges and tail-model alternatives; it is not a MonteCarlo option.
+9. `python Sensitivity.py` — runs a separate comparison across the selected
+   hydrology ranges and tail-model alternatives.
 10. `python Groundwater.py` — independently runs the exploratory
    reservoir and groundwater scenario.
 
@@ -304,12 +277,10 @@ assumptions, and limitations.
 
 - Hill et al. (2025), “More extreme Indian monsoon rainfall in El Niño
   summers,” *Science*. [doi:10.1126/science.adg5577](https://doi.org/10.1126/science.adg5577).
-  This study motivates the ENSO/extreme-rainfall question; it does not
-  validate this local grid-cell analysis.
-- *NITK Mission Water: Addressing Water Crisis*, a student thesis/sample
-  cited for campus water-source context. Its author, date, and source URL
-  have not been independently verified, so its supply figures are not used
-  as measured model inputs.
+  This study motivates the ENSO/extreme-rainfall question; the local
+  grid-cell analysis requires independent validation.
+- *NITK Mission Water: Addressing Water Crisis* but its supply figures remain contextual
+  and are excluded from measured model inputs.
 
 ## Acknowledgements
 
