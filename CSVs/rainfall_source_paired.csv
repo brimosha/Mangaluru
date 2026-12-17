@@ -1,0 +1,2 @@
+start,end,paired_days,pearson_r,common_wet_days,common_wet_pearson_r,common_wet_bias_imd_minus_era5_mm,mean_bias_imd_minus_era5_mm,mae_mm,rmse_mm,wet_day_agreement_pct
+1980-01-01,2024-12-31,16437,0.6474473330915885,4878,0.4632481637924249,12.596239277572602,3.037539755006487,7.3318865705229594,17.950305585948772,85.52655594086512

@@ -6,6 +6,7 @@ from scipy.optimize import minimize
 from scipy.stats import genpareto, norm, chi2
 from functools import partial
 import Robustness as RB
+from RainfallSource import classify_oni
 
 os.makedirs("Plots", exist_ok=True)
 
@@ -74,7 +75,7 @@ for month, group in rain.groupby("month"):
 ms = pd.DataFrame(monthly_rows).set_index("month")
 m = np.arange(1, 13)
 ax[1, 1].bar(m, ms["vol"], color=["#c6dbef"]*4 + ["#e6550d"] + ["#3182bd"]*4 + ["#e6550d"] + ["#c6dbef"]*2, label="Monthly Vol (mm)")
-ax[1, 1].set(title="4. [H2] Orographic Volume vs Cyclonic Spikes", xlabel="Month", ylabel="Mean Monthly Rain (mm)", xticks=m)
+ax[1, 1].set(title="4. [H2] Monthly Rainfall Totals and Daily Extremes", xlabel="Month", ylabel="Mean Monthly Rain (mm)", xticks=m)
 ax2 = ax[1, 1].twinx()
 ax2.plot(m, ms["dmax"], "ko-", label="Daily Max (mm)")
 ax2.plot(m, ms["p99"], "s--", color="purple", label="99th Pct (mm)")
@@ -85,13 +86,18 @@ ax[1, 1].legend(h1 + h2, l1 + l2, loc="upper left", fontsize=8)
 # 5. [H1 + Laterite Soil] Infiltration vs Flash Runoff Loss
 jjas["inf"], jjas["run"] = np.minimum(R, 50), np.maximum(R - 50, 0)
 sy = jjas.groupby("year").agg(oni=("oni", "mean"), inf=("inf", "sum"), run=("run", "sum"))
-sy["reg"] = np.where(sy["oni"] >= 0.5, "El Niño", np.where(sy["oni"] <= -0.5, "La Niña", "Neutral"))
+sy["reg"] = classify_oni(sy["oni"])
 bal = sy.groupby("reg")[["inf", "run"]].mean().reindex(["La Niña", "Neutral", "El Niño"])
-ax[2, 0].bar(bal.index, bal["inf"], color="#2ca25f", label="Infiltration (≤50 mm/day)")
-ax[2, 0].bar(bal.index, bal["run"], bottom=bal["inf"], color="#de2d26", label="Flash Runoff (>50 mm/day)")
+ax[2, 0].bar(bal.index, bal["inf"], color="#2ca25f", label="Rainfall at/below 50 mm/day")
+ax[2, 0].bar(bal.index, bal["run"], bottom=bal["inf"], color="#de2d26", label="Rainfall above 50 mm/day")
 for i, (inf, run) in enumerate(bal.to_numpy()):
     ax[2, 0].text(i, inf + run + 35, f"{100 * run / (inf + run):.1f}% loss", ha="center", fontweight="bold")
-ax[2, 0].set(title="5. [H1 + Laterite] Recharge vs Runoff Loss", ylabel="Mean JJAS Rain (mm)", ylim=(0, 2650)); ax[2, 0].legend()
+ax[2, 0].set(
+    title="5. [H1] Fixed-Cap Rainfall Partition by ENSO Phase",
+    ylabel="Mean JJAS Rain (mm)",
+    ylim=(0, 1.18 * (bal["inf"] + bal["run"]).max()),
+)
+ax[2, 0].legend()
 
 # 6. [EVT Diagnostic] Mean Residual Life Plot
 th = np.linspace(30, 95)

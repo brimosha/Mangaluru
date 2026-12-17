@@ -12,12 +12,13 @@ import MonteCarlo as MC
 
 N_OAT, N_GLOBAL, N_SEASONS = 8000, 300, 1500
 RANGES = (
-    ("Infiltration cap (mm/day)", "cap", (30.0, 50.0, 100.0)),
+    ("Wet-state infiltration capacity (mm/day)", "cap", (30.0, 50.0, 100.0)),
     ("Root storage (mm)", "Smax", (60.0, 100.0, 150.0)),
     ("Vegetation factor Kc", "Kc", (0.5, 0.8, 1.1)),
     ("Soil stress threshold", "theta", (0.3, 0.5, 0.7)),
     ("Initial soil moisture fraction", "S0frac", (0.0, 0.3, 0.6)),
     ("ET0 multiplier", "et_scale", (0.8, 1.0, 1.2)),
+    ("Dry-state infiltration multiplier", "dry_capacity_multiplier", (1.0, 1.5, 2.0)),
 )
 
 
@@ -58,10 +59,10 @@ for label, parameter, (low, _, high) in RANGES:
         "recharge_high": results["high"]["recharge"],
         "share_low": results["low"]["runoff_share"],
         "share_high": results["high"]["runoff_share"],
-        "recharge_change_percent": 100 * abs(
+        "recharge_change_percent": 100 * (
             results["high"]["recharge"] - results["low"]["recharge"]
         ) / base["recharge"],
-        "runoff_share_change_points": abs(
+        "runoff_share_change_points": (
             results["high"]["runoff_share"] - results["low"]["runoff_share"]
         ),
         "low_recharge_low": results["low"]["low_recharge_percent"],
@@ -83,10 +84,10 @@ for name, options in variants:
         "recharge_high": result["recharge"],
         "share_low": base["runoff_share"],
         "share_high": result["runoff_share"],
-        "recharge_change_percent": 100 * abs(
+        "recharge_change_percent": 100 * (
             result["recharge"] - base["recharge"]
         ) / base["recharge"],
-        "runoff_share_change_points": abs(
+        "runoff_share_change_points": (
             result["runoff_share"] - base["runoff_share"]
         ),
         "low_recharge_low": base["low_recharge_percent"],
@@ -128,12 +129,22 @@ print(one_at_a_time[columns].sort_values(
     "recharge_change_percent", ascending=False
 ).round(2).to_string(index=False))
 
-ordered = one_at_a_time.sort_values("recharge_change_percent")
+ordered = one_at_a_time.iloc[
+    np.argsort(np.abs(one_at_a_time["recharge_change_percent"].to_numpy()))
+]
 fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
 axes[0].barh(ordered["item"], ordered["recharge_change_percent"], color="#6baed6")
-axes[0].set(title="Potential-recharge change", xlabel="% of base value")
+axes[0].axvline(0, color="black", linewidth=0.8)
+axes[0].set(
+    title="Potential-recharge change",
+    xlabel="% of base (signed high-low / variant-base)",
+)
 axes[1].barh(ordered["item"], ordered["runoff_share_change_points"], color="#6baed6")
-axes[1].set(title="Runoff-share change", xlabel="percentage points")
+axes[1].axvline(0, color="black", linewidth=0.8)
+axes[1].set(
+    title="Runoff-share change",
+    xlabel="percentage points (signed high-low / variant-base)",
+)
 fig.tight_layout()
 fig.savefig("Plots/Sensitivity.png", dpi=130, bbox_inches="tight")
 print("\nSaved sensitivity CSVs and Plots/Sensitivity.png")

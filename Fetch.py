@@ -1,14 +1,21 @@
 import os
 import csv
+import sys
+import tempfile
 import time
 from io import BytesIO
+import numpy as np
 import pandas as pd
 import requests
+from scipy.io import netcdf_file
 
 os.makedirs("Data", exist_ok=True)
 
-CSV_PATH = "Data/MlrRaindata.csv"
+CSV_PATH = "Data/Archive/MlrRaindata.csv"
+IMD_CSV_PATH = "Data/IMD_Mangaluru_0.25deg.csv"
+os.makedirs(os.path.dirname(CSV_PATH), exist_ok=True)
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+IMD_URL = "https://www.imdpune.gov.in/cmpg/Griddata/RF25.php"
 LAT, LON = 12.9141, 74.8560
 START, END = "1980-01-01", "2025-12-31"
 TIMEZONE = "Asia/Kolkata"
@@ -19,21 +26,122 @@ RAIN_PARAMS = {
     "end_date": END,
     "daily": "precipitation_sum",
     "timezone": TIMEZONE,
+    "models": "era5",
 }
 
-if not os.path.exists(CSV_PATH):
+if "--imd-only" not in sys.argv and not os.path.exists(CSV_PATH):
     response = requests.get(ARCHIVE_URL, params=RAIN_PARAMS, timeout=90)
     response.raise_for_status()
     payload = response.json()
     dates = payload["daily"]["time"]
     rain = [
-        val if val is not None else 0.0
+        np.nan if val is None else val
         for val in payload["daily"]["precipitation_sum"]
     ]
     with open(CSV_PATH, "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(["date", "precip_mm"])
         writer.writerows(zip(dates, rain))
+
+
+def fetch_imd_rainfall():
+    if os.path.exists(IMD_CSV_PATH):
+        return
+
+    def download_year(year, netcdf_path):
+        for attempt in range(1, 6):
+            try:
+                with requests.post(
+                    IMD_URL,
+                    data={"RF25": str(year)},
+                    headers={"User-Agent": "Mangaluru rainfall comparison"},
+                    stream=True,
+                    timeout=(30, 300),
+                ) as response:
+                    response.raise_for_status()
+                    disposition = response.headers.get("Content-Disposition", "")
+                    if f"ind{year}_rfp25.nc" not in disposition:
+                        raise ValueError(
+                            f"Unexpected IMD response for {year}: "
+                            f"{disposition or 'missing filename'}"
+                        )
+
+                    with open(netcdf_path, "wb") as netcdf_file_handle:
+                        for chunk in response.iter_content(chunk_size=1024 * 1024):
+                            if chunk:
+                                netcdf_file_handle.write(chunk)
+                return
+            except requests.RequestException as error:
+                if attempt == 5:
+                    raise RuntimeError(
+                        f"Could not download IMD rainfall for {year} after 5 attempts"
+                    ) from error
+                wait = 15 * attempt
+                print(
+                    f"IMD download for {year} failed ({error}); retrying in {wait}s",
+                    flush=True,
+                )
+                time.sleep(wait)
+
+    frames = []
+    with tempfile.TemporaryDirectory() as temp_dir:
+        for year in range(1980, 2025):
+            netcdf_path = os.path.join(temp_dir, f"ind{year}_rfp25.nc")
+            download_year(year, netcdf_path)
+
+            dataset = netcdf_file(netcdf_path, "r", mmap=False)
+            try:
+                latitude = np.asarray(dataset.variables["LATITUDE"][:])
+                longitude = np.asarray(dataset.variables["LONGITUDE"][:])
+                lat_index = int(np.abs(latitude - LAT).argmin())
+                lon_index = int(np.abs(longitude - LON).argmin())
+                grid_lat, grid_lon = latitude[lat_index], longitude[lon_index]
+                if not np.isclose(grid_lat, 13.0) or not np.isclose(grid_lon, 74.75):
+                    raise ValueError(
+                        f"Unexpected nearest IMD grid cell: {grid_lat}, {grid_lon}"
+                    )
+
+                time_variable = dataset.variables["TIME"]
+                time_units = time_variable.units.decode("ascii")
+                if not time_units.startswith("days since "):
+                    raise ValueError(f"Unsupported IMD time units: {time_units}")
+                origin = pd.Timestamp(time_units[len("days since "):])
+                dates = origin + pd.to_timedelta(np.asarray(time_variable[:]), unit="D")
+                expected_days = pd.date_range(f"{year}-01-01", f"{year}-12-31")
+                if not dates.equals(expected_days):
+                    raise ValueError(f"Unexpected IMD dates in annual file for {year}")
+
+                rainfall_variable = dataset.variables["RAINFALL"]
+                rainfall_units = rainfall_variable.units.decode("ascii")
+                if rainfall_units != "mm":
+                    raise ValueError(f"Unexpected IMD rainfall units: {rainfall_units}")
+                rainfall = np.asarray(
+                    rainfall_variable[:, lat_index, lon_index], dtype=float
+                )
+                missing = float(rainfall_variable.missing_value)
+                rainfall[rainfall == missing] = float("nan")
+                frames.append(pd.DataFrame({"date": dates, "precip_mm": rainfall}))
+            finally:
+                dataset.close()
+            print(f"Extracted IMD grid cell for {year}", flush=True)
+            if year < 2024:
+                time.sleep(3)
+
+    imd_rain = pd.concat(frames, ignore_index=True)
+    if imd_rain["date"].duplicated().any() or imd_rain["date"].dt.year.nunique() != 45:
+        raise ValueError("IMD annual files did not form a unique 1980–2024 daily series")
+    imd_rain.to_csv(IMD_CSV_PATH, index=False, date_format="%Y-%m-%d")
+    print(
+        f"Saved {IMD_CSV_PATH} ({len(imd_rain)} days; "
+        f"{imd_rain['precip_mm'].isna().sum()} missing)"
+    )
+
+
+if "--imd-only" in sys.argv:
+    fetch_imd_rainfall()
+    raise SystemExit(0)
+
+
 CSV_PATH1 = "Data/NoaaOniData.csv"
 URL1 = "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
 
@@ -62,7 +170,6 @@ if not os.path.exists(CSV_PATH1):
         writer = csv.writer(f)
         writer.writerow(["year", "center_month", "season", "oni"])
         writer.writerows(rows)
-
 
 CSV_PATH2 = "Data/IodDmiData.csv"
 URL2 = "https://psl.noaa.gov/gcos_wgsp/Timeseries/Data/dmi.had.long.data"
@@ -113,16 +220,34 @@ GROUNDWATER_COLUMNS = [
     "Groundwater Level Quarterly Manual (meter)",
 ]
 
+groundwater_failures = []
+
 for filename, url in GROUNDWATER_FILES.items():
     path = os.path.join("Data", filename)
     if os.path.exists(path):
         continue
-    response = requests.get(url, timeout=90)
-    response.raise_for_status()
-    content = response.content.lstrip().lower()
+    content_bytes = None
+    for attempt in range(1, 6):
+        try:
+            response = requests.get(url, timeout=(30, 90))
+            response.raise_for_status()
+            content_bytes = response.content
+            break
+        except requests.RequestException as error:
+            if attempt == 5:
+                groundwater_failures.append((filename, str(error)))
+                print(
+                    f"Warning: could not download {filename} after 5 attempts: "
+                    f"{error}"
+                )
+            else:
+                time.sleep(2 * attempt)
+    if content_bytes is None:
+        continue
+    content = content_bytes.lstrip().lower()
     if not content or content.startswith((b"<!doctype html", b"<html")):
         raise ValueError(f"Groundwater resource did not return CSV data: {url}")
-    groundwater = pd.read_csv(BytesIO(response.content))
+    groundwater = pd.read_csv(BytesIO(content_bytes))
     missing_columns = set(GROUNDWATER_COLUMNS) - set(groundwater.columns)
     if missing_columns:
         raise ValueError(f"Missing columns in groundwater resource: {sorted(missing_columns)}")
@@ -160,6 +285,7 @@ def fetch_et0_chunk(start_date, end_date):
         "end_date": end_date,
         "daily": ",".join(ET0_VARS),
         "timezone": TIMEZONE,
+        "models": "era5",
     }
 
     for attempt in range(5):
@@ -221,3 +347,10 @@ if not os.path.exists(ET0_PATH):
 
     monsoon = et0[et0["date"].dt.month.isin([6, 7, 8, 9])]
     print(f"JJAS mean ET0 = {monsoon['et0_mm'].mean():.2f} mm/day")
+
+if groundwater_failures:
+    failed_files = ", ".join(filename for filename, _ in groundwater_failures)
+    raise RuntimeError(
+        "ET0 processing completed, but these groundwater resources could not "
+        f"be downloaded: {failed_files}"
+    )
