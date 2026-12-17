@@ -1,11 +1,9 @@
 # Mangaluru Rainfall and Water-Balance Analysis
 
-Mangaluru lies between the Sahyadri, the Arabian Sea, and the Netravati river
-delta. Although the southwest monsoon brings substantial rainfall, water
-scarcity can become severe outside the monsoon months. This project examines
-rainfall extremes and seasonal water-balance scenarios for Mangaluru and
-Surathkal, with particular attention to ENSO, the Indian Ocean Dipole (IOD),
-and the uncertain infiltration behavior of laterite soils.
+This project examines historical rainfall extremes and exploratory
+water-balance scenarios for Mangaluru and Surathkal, with particular
+attention to ENSO, the Indian Ocean Dipole (IOD), and uncertain infiltration
+behavior.
 
 The analysis combines daily rainfall and reference evapotranspiration (ET0)
 from the Open-Meteo Historical Weather Archive (ERA5 reanalysis) with NOAA
@@ -16,11 +14,10 @@ or a validated model of groundwater-level change.
 
 ## Research hypotheses
 
-**H1 — ENSO-Driven Tail Amplification & Compound Depletion Risk**
+**H1 — ENSO and rainfall extremes**
 
-> Hypothesis: El Nino shifts coastal rainfall from frequent moderate showers
-> toward fewer, heavy-tailed cloudbursts, causing extreme surface runoff.
-> Thus, making it a dual menance for the water table in Surathkal.
+> Does the distribution of heavy JJAS rainfall vary across ENSO phases, and
+> how would any differences affect runoff in the simplified bucket model?
 
 The exploratory analysis separates rainy-day frequency from wet-day
 intensity and measures how much annual rainfall comes from the five wettest
@@ -32,9 +29,8 @@ response. Full phase statistics are in [Detailed.md](./Detailed.md).
 
 **H2 — Seasonal Regime Separation**
 
-> Hypothesis: Coastal Karnataka mixes two physically distinct precipitation
-> processes 1. SW monsoon supported orographic monsoon rainfall (`JJAS`) and
-> 2. Isolated cyclonic transition spikes (`May` and `October`).
+> Do June–September monsoon rainfall and May/October rainfall have different
+> statistical regimes that should be analyzed separately?
 
 The monthly and daily contrasts support treating monsoon rainfall separately
 from transition-month extremes: mean monthly rainfall peaks at **668.4 mm**
@@ -42,7 +38,7 @@ in July, while May and October average **200.1 mm** and **215.4 mm**. The
 largest observed JJAS daily total is **127.6 mm**, compared with **258.4 mm**
 in May and **231.4 mm** in October. These statistics motivate the seasonal
 split; rainfall totals alone do not establish that the transition-month
-storms are cyclonic.
+storms are caused by any particular process.
 
 ## Climate covariates and extreme-rainfall models
 
@@ -56,10 +52,10 @@ indices, and separately examines the rate at which threshold exceedances
 occur.
 
 In the current exceedance sample, ONI and IOD are correlated (**0.46**).
-Adding IOD to the ONI model gives a likelihood-ratio \(p\)-value of **0.0467**,
+Adding IOD to the ONI model gives a likelihood-ratio $p$-value of **0.0467**,
 but the ONI+IOD and IOD-only models have nearly identical AIC values
 (difference **0.06**); adding ONI to IOD is not significant
-(\(p=0.1514\)). The results make IOD worth testing, but do not establish a
+($p=0.1514$). The results make IOD worth testing, but do not establish a
 clear, independent contribution from both indices.
 
 ### POT/GPD and block-maxima/GEV
@@ -76,8 +72,8 @@ but discards other large storms and has fewer observations for estimating
 climate effects. The neutral 100-year estimates are similar (**130.9 mm/day**
 for POT; **131.7 mm/day** for GEV), while the estimates at ONI = +1.5 diverge
 (**200.0 mm/day** and **140.7 mm/day**, respectively). The POT ONI-scale
-effect is significant in this sample (\(p=0.0045\)); the GEV ONI-location
-effect is not (\(p=0.2841\)). This divergence makes high-ONI extrapolation
+effect is significant in this sample ($p=0.0045$); the GEV ONI-location
+effect is not ($p=0.2841$). This divergence makes high-ONI extrapolation
 model-dependent; neither fit establishes causation or a certain future
 rainfall amount.
 
@@ -92,8 +88,8 @@ accounts for infiltration, root-zone storage, evapotranspiration, runoff,
 and drainage below the modeled root zone. That drainage is reported as
 **potential recharge**—an upper bound, not measured groundwater recharge.
 
-Balanced sampling of seasons and parameter sets, antithetic random draws,
-and a control variate reduce simulation noise. The outputs are seasonal
+Balanced sampling of seasons and parameter sets and antithetic random draws
+reduce simulation noise. The outputs are seasonal
 scenario distributions, not forecasts for a particular future date. Heavy
 day counts and timing come from the historical templates; only their sizes
 are modeled.
@@ -133,46 +129,42 @@ Instead, it treats the infiltration cap as an uncertain scenario parameter:
 - Robustness checks for runoff loss: **25, 30, 40, 50, 60, 75, and 100 mm/day**.
 - Monte Carlo water-balance sensitivity: **30–100 mm/day**.
 
-For daily rainfall \(R\) and cap \(c\), the model assigns infiltration
-\(\min(R,c)\) and runoff \(R-\min(R,c)\). Thus, runoff begins above the
+For daily rainfall $R$ and cap $c$, the model assigns infiltration
+$\min(R,c)$ and runoff $R-\min(R,c)$. Thus, runoff begins above the
 assumed cap by construction. The reported crossover between modeled runoff
 and potential recharge (around **100 mm/day** under the current assumptions)
 also follows from the model rule; neither value is an observed field
 threshold.
 
 The daily data cannot distinguish **50 mm in one hour** from the same amount
-spread over ten hours, although their runoff may differ. The cited
-**6–30 mm/hour** infiltration rates for lateritic soils in Dakshina Kannada
-are regional, hourly context—not a calibrated daily value for this site.
-The bucket carries soil storage from day to day, but its infiltration cap
-does not respond to an explicit five-day antecedent-rainfall measure.
+spread over ten hours, although their runoff may differ. The bucket carries
+soil storage from day to day, but its infiltration cap does not respond to
+an explicit five-day antecedent-rainfall measure.
 
-“Depletion risk” is part of the H1 hypothesis. The JJAS Monte Carlo still
+The runoff and recharge implications are exploratory. The JJAS Monte Carlo
 does not estimate groundwater levels; the separate full-year scenario only
 translates assumed recharge and pumping into a relative head-equivalent
 balance. Potential recharge is not water confirmed to have reached an
 aquifer, and the Surathkal well records are context rather than model inputs.
 
-## Limitations, workarounds, and next steps
+## Limitations and next steps
 
 The analyses are designed to expose uncertainty rather than imply field
-calibration. The workarounds below keep the results interpretable for now;
-resolving the limitations would require local measurements or a longer
-record.
+calibration. Resolving the limitations would require local measurements or a
+longer record.
 
 | Limitation | Current handling and why | What would address it |
 | :--- | :--- | :--- |
 | **Weather is gridded reanalysis, not a campus rain-gauge record.** Coastal and orographic rainfall can vary over short distances; daily data also hide storm intensity within the day. | The same 1980–2025 daily rainfall and ET0 series is used consistently across the analyses. Results are described as exploratory, not as measured campus rainfall or exact-date forecasts. | Compare with quality-controlled NITK/IMD gauges; use hourly rainfall for heavy-storm and runoff analysis; compare ET0 with a local or independent reference. |
 | **The extreme-value sample is short.** There are 46 JJAS seasons and 165 observations above the 60 mm/day POT threshold; return levels extrapolate beyond the observed record. POT and GEV estimates also diverge at high ONI. | POT uses multiple exceedances while GEV provides a separate annual-maxima check. Year-block bootstrap and threshold/robustness checks show uncertainty; the disagreement is reported rather than averaged away. | Extend the record with verified station data, assess threshold stability and model fit, and retain model-form uncertainty in any return-level interpretation. |
 | **Heavy-rain occurrence and timing are not forecast.** The Monte Carlo borrows the number and timing of heavy days from historical JJAS seasons and models only their amounts. | Whole-season templates preserve real wet/dry sequences instead of inventing an occurrence process unsupported by 46 years of data. | With longer observations, model exceedance frequency, storm clustering, and timing separately, then validate on withheld years. |
-| **ENSO and IOD do not provide independent, causal explanations.** ONI and IOD are correlated in the exceedance sample (about 0.46), and statistical association alone does not establish a physical cause. | Several covariate combinations are compared; the README reports their uncertainty and avoids claiming that either index causes an event. | Test the relationships on longer, independent records and examine lagged/asymmetric effects with physical and statistical justification. |
+| **ENSO and IOD do not provide independent, causal explanations.** ONI and IOD are correlated in the exceedance sample (about 0.46), and statistical association alone does not establish a physical cause. | Several covariate combinations are compared; their uncertainty is reported without claiming that either index causes an event. | Test the relationships on longer, independent records and examine lagged/asymmetric effects with physical and statistical justification. |
 | **Laterite runoff has no measured fixed daily cutoff for Surathkal.** A daily cap cannot distinguish a short intense storm from the same total spread over hours, and real infiltration changes with wetness. | The 50 mm/day cap is an explicit placeholder, not a field threshold. Robustness and scenario runs vary it (including 30, 50, and 100 mm/day); potential recharge is labelled an upper-bound bucket output. | Obtain hourly rainfall, antecedent soil-moisture/rainfall, and local infiltration or runoff observations; calibrate a wetness-dependent rule against events. |
 | **Root-zone and recharge parameters are placeholders.** Storage capacity, vegetation response, and initial soil moisture are not calibrated; drainage below the bucket is not confirmed aquifer recharge. | Parameter sensitivity ranks the assumptions, and the output is called *potential recharge* rather than measured recharge. | Measure or source local soil-water retention and vegetation inputs, validate ET0, and compare modeled recharge timing with nearby well-level rises. |
 | **Local groundwater observations are sparse.** The Surathkal CGWB record is intermittent, not a daily NITK campus series. | It is cited as context, not used for calibration. | Obtain a regularly monitored, geolocated well record and align it with rainfall and pumping data. |
-| **Reservoir and demand inputs are incomplete.** The capacity is known, but catchment, operations, losses, and campus pumping share are not; 1 MLD is an assumed demand, not a measured value. | The scenario sends unmet assumed demand to groundwater and varies catchment and capture assumptions; it is not an operating model. | Use demand meters, reservoir inflow/storage records, source-specific pumping data, and a mapped catchment. |
-| **Head-equivalent changes are not water-table predictions.** Aquifer area and recharge fraction are unknown; specific yield 0.25 is literature-based, and groundwater flows are simplified. | Results are relative balances across sensitivity ranges, not absolute depths; reservoir and aquifer footprints are kept separate for accounting. | Establish aquifer boundaries, baseline well levels, local specific yield, recharge, and natural-discharge estimates. |
+| **Reservoir and demand inputs are incomplete.** The scenario assumes 30 ML capacity; catchment, operations, losses, and campus pumping share are not established, and 1 MLD is an assumed demand, not a measured value. | The scenario sends unmet assumed demand to groundwater and varies catchment and capture assumptions; it is not an operating model. | Use demand meters, reservoir inflow/storage records, source-specific pumping data, and a mapped catchment. |
+| **Head-equivalent changes are not water-table predictions.** Aquifer area and recharge fraction are unknown; the 0.25 specific-yield reference is not calibrated locally, and groundwater flows are simplified. | Results are relative balances across sensitivity ranges, not absolute depths; reservoir and aquifer footprints are kept separate for accounting. | Establish aquifer boundaries, baseline well levels, local specific yield, recharge, and natural-discharge estimates. |
 | **The reservoir replay is counterfactual.** NITKere did not operate over the 1980–2025 weather period. | The groundwater mode is separate and labelled a scenario, with storage initialized empty. | Validate with reservoir operation records and use realistic future weather and operating conditions. |
-| **Some aquifer values are not used.** I came across depth, porosity, and conductivity estimates, but they do not establish local geometry or flow behavior. | Specific yield 0.25 is only a sensitivity reference; the other values are not inserted without a justified model. | Verify the estimates locally before adding depth-dependent storage or groundwater-flow processes. |
 
 These are not all solved by adding more parameters. The highest-value next
 steps are local hourly rainfall and runoff observations, regularly measured

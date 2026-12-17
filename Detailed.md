@@ -56,48 +56,48 @@ themselves establish a causal ENSO effect.
 
 The rainfall analysis isolates JJAS (June–September, 122 days per season) and
 fits a generalized Pareto distribution (GPD) to exceedances over
-\(u=60\text{ mm/day}\). NOAA's three-month ONI values are anchored to their
+$u=60\text{ mm/day}$. NOAA's three-month ONI values are anchored to their
 window end month and interpolated to daily values.
 
-For exceedance \(y=R-u\), the GPD density is
+For exceedance $y=R-u$, the GPD density is
 
-\[
+```math
 f(y\mid\sigma,\xi)=\frac{1}{\sigma}
 \left(1+\xi\frac{y}{\sigma}\right)^{-1/\xi-1},
 \qquad 1+\xi y/\sigma>0.
-\]
+```
 
 The model uses a log-linear scale,
-\(\sigma(E)=\exp(\beta_0+\beta_1E)\), where \(E\) is ONI. This ensures a
-positive scale; the shape parameter \(\xi\) is held constant. The threshold
+$\sigma(E)=\exp(\beta_0+\beta_1E)$, where $E$ is ONI. This ensures a
+positive scale; the shape parameter $\xi$ is held constant. The threshold
 produces 165 exceedances out of 5,612 JJAS days, so the estimated exceedance
-rate is \(\zeta_u=0.0294\).
+rate is $\zeta_u=0.0294$.
 
 The likelihood-ratio statistic compares the ONI-dependent model with a
 stationary-scale model:
 
-\[
+```math
 D=2(\mathrm{NLL}_0-\mathrm{NLL}_1)\sim\chi^2_1.
-\]
+```
 
 Numerical Hessians estimate parameter covariance; the return-level intervals
-use the delta method. The \(T\)-year return level is computed as
+use the delta method. The $T$-year return level is computed as
 
-\[
+```math
 x_T=u+\frac{\sigma}{\xi}
 \left[(T n_y \zeta_u)^\xi-1\right],
-\]
+```
 
-where \(n_y=122\) JJAS days per year. As \(\xi\to0\), the expression tends to
-\(u+\sigma\log(Tn_y\zeta_u)\).
+where $n_y=122$ JJAS days per year. As $\xi\to0$, the expression tends to
+$u+\sigma\log(Tn_y\zeta_u)$.
 
 ### Core model results
 
 | Quantity | Current estimate |
 | :--- | :--- |
-| Likelihood-ratio test | \(D=8.0827,\ p=0.0045\) |
-| ONI scale coefficient \(\beta_1\) | \(0.4533\), SE \(0.1577\) |
-| GPD shape \(\xi\) | \(-0.1122\), SE \(0.0900\) |
+| Likelihood-ratio test | $D=8.0827,\ p=0.0045$ |
+| ONI scale coefficient $\beta_1$ | $0.4533$, SE $0.1577$ |
+| GPD shape $\xi$ | $-0.1122$, SE $0.0900$ |
 | Scale at ONI = 0 | 16.47 mm |
 | Scale at ONI = +1.5 | 32.51 mm |
 | 100-year return level, ONI = 0 | 130.9 mm/day |
@@ -144,14 +144,14 @@ block maxima fitted by a generalized extreme-value (GEV) model. At a 100-year
 return period, the GEV estimates are 131.7 mm/day at ONI = 0 and 140.7 mm/day
 at ONI = +1.5; the POT estimates are 130.9 and 200.0 mm/day, respectively.
 The ONI location effect in the GEV fit is not statistically significant in
-this sample (\(p=0.2841\)).
+this sample ($p=0.2841$).
 
 Other implemented checks include:
 
 - Adding IOD to the GPD log-scale and comparing ONI-only, IOD-only, and
   combined models. The combined and IOD-only models have nearly identical
   AIC values (difference 0.06).
-- Modeling the exceedance rate \(\zeta_u\) with logistic regression on ONI
+- Modeling the exceedance rate $\zeta_u$ with logistic regression on ONI
   and IOD.
 - Comparing clustered and declustered threshold exceedances using several
   runs-method gap lengths.
@@ -181,7 +181,7 @@ mm/day), while the ONI = +1.5 estimates differ substantially (POT **200.0**,
 GEV **140.7** mm/day). That divergence is important: it shows that the
 high-ONI extrapolation depends on the modeling approach and covariate
 assumptions. In this sample, the ONI effect is significant in the POT
-scale model (\(p=0.0045\)) but not in the GEV location model (\(p=0.2841\)).
+scale model ($p=0.0045$) but not in the GEV location model ($p=0.2841$).
 The GEV fit is therefore a cross-check, not confirmation of the POT effect;
 neither result alone proves causation.
 
@@ -223,26 +223,26 @@ main conclusions depend on a particular fit or assumption:
 
 The simulation samples historical JJAS seasons as templates. It retains each
 template's daily rainfall pattern and ET0, then replaces the amounts on
-historically heavy days (\(R>u\)) with GPD draws. It resamples bootstrap tail
+historically heavy days ($R>u$) with GPD draws. It resamples bootstrap tail
 parameters and simulates many seasons by ENSO phase.
 
 For each day, the bucket model computes
 
-\[
-\begin{aligned}
-I_t &= \min(R_t,\mathrm{cap}),\\
-S_t^* &= S_{t-1}+I_t,\\
-\mathrm{stress}_t &= \min\left(1,\frac{S_t^*}{\theta S_{\max}}\right),\\
-\mathrm{AET}_t &= \min(S_t^*,K_c\,\mathrm{ET0}_t\,\mathrm{stress}_t),\\
-Q_t &= \max(S_t^*-\mathrm{AET}_t-S_{\max},0).
-\end{aligned}
-\]
+```math
+\begin{gathered}
+I_t = \min(R_t,\mathrm{cap}),\\
+S_{t}^{*} = S_{t-1}+I_t,\\
+\mathrm{stress}_t = \min\left(1,\frac{S_{t}^{*}}{\theta S_{\max}}\right),\\
+\mathrm{AET}_t = \min(S_{t}^{*},K_c\,\mathrm{ET0}_t\,\mathrm{stress}_t),\\
+Q_t = \max(S_{t}^{*}-\mathrm{AET}_t-S_{\max},0).
+\end{gathered}
+```
 
-Here \(I_t\) is infiltration, \(S_t^*\) is storage after infiltration,
-\(\mathrm{AET}_t\) is actual evapotranspiration, and \(Q_t\) is water draining
-below the modeled root zone. The model calls \(Q_t\) **potential recharge**;
+Here $I_t$ is infiltration, $S_t^*$ is storage after infiltration,
+$\mathrm{AET}_t$ is actual evapotranspiration, and $Q_t$ is water draining
+below the modeled root zone. The model calls $Q_t$ **potential recharge**;
 it is an upper bound, not a measured aquifer recharge rate. Runoff is
-\(R_t-I_t\). Hydrology parameters such as the daily infiltration cap,
+$R_t-I_t$. Hydrology parameters such as the daily infiltration cap,
 storage capacity, and vegetation coefficient are placeholders explored in
 the sensitivity analysis.
 
@@ -265,9 +265,8 @@ evidence that real laterite soils behave this way.
 The Monte Carlo figure compares seasonal runoff and potential recharge among
 template regimes and shows the modeled tail's effect on runoff. The separate
 `python Sensitivity.py` analysis compares selected hydrology ranges and
-alternative tail assumptions. The simulation still uses balanced sampling and
-antithetic draws; it no longer runs a separate variance-reduction benchmark on
-every execution. These outputs connect the rainfall-tail analysis to a
+alternative tail assumptions. The simulation uses balanced sampling and antithetic draws. These outputs
+connect the rainfall-tail analysis to a
 simplified water balance; they do not establish measured groundwater recharge
 or predict individual future seasons.
 
@@ -278,47 +277,51 @@ Monte Carlo. It replays the historical daily rainfall and ET0 series over
 1980–2025; it does not generate a stochastic future sequence. The root-zone
 bucket uses the same base parameters as the JJAS model, except that it tests
 three infiltration caps (**30, 50, and 100 mm/day**). It starts with
-\(0.3S_{\max}\) on the first day and carries soil storage through the full
+$0.3S_{\max}$ on the first day and carries soil storage through the full
 weather record. Its daily runoff and potential recharge are then routed
 through an illustrative reservoir and aquifer accounting model. The cap is
 varied because no fixed runoff threshold has been calibrated for Surathkal.
 
-For runoff \(Q_t^{\mathrm{runoff}}\) in mm/day and a hypothetical catchment
-area \(A_c\) in hectares, assumed captured reservoir inflow is
+For runoff $Q_t^{\mathrm{runoff}}$ in mm/day and a hypothetical catchment
+area $A_c$ in hectares, assumed captured reservoir inflow is
 
-\[
+```math
 I_t^{\mathrm{res}} =
 0.01\,A_c\,f_c\,Q_t^{\mathrm{runoff}}\quad\text{ML/day},
-\]
+```
 
-where \(f_c\) is the capture fraction. Reservoir storage is capped at
-\(C=30\) ML. The scenario serves the assumed demand \(D=1\) ML/day from
+where $f_c$ is the capture fraction. Reservoir storage is capped at
+$C=30$ ML. The scenario serves the assumed demand $D=1$ ML/day from
 available reservoir water first; the remainder is treated as groundwater
 pumping:
 
-\[
-\begin{aligned}
-O_t &= \max(S_{t-1}^{\mathrm{res}}+I_t^{\mathrm{res}}-C,0),\\
-S_t^* &= \min(C,S_{t-1}^{\mathrm{res}}+I_t^{\mathrm{res}}),\\
-W_t^{\mathrm{res}} &= \min(D,S_t^*),\\
-S_t^{\mathrm{res}} &= S_t^*-W_t^{\mathrm{res}},\\
-W_t^{\mathrm{gw}} &= D-W_t^{\mathrm{res}}.
-\end{aligned}
-\]
+```math
+\begin{gathered}
+O_t = \max(S_{t-1}^{\mathrm{res}}+I_t^{\mathrm{res}}-C,0),\\
+S_{t}^{*} = \min(C,S_{t-1}^{\mathrm{res}}+I_t^{\mathrm{res}}),\\
+W_t^{\mathrm{res}} = \min(D,S_{t}^{*}),\\
+S_t^{\mathrm{res}} = S_{t}^{*}-W_t^{\mathrm{res}},\\
+W_t^{\mathrm{gw}} = D-W_t^{\mathrm{res}}.
+\end{gathered}
+```
 
-For assumed aquifer response area \(A_a\) in hectares and fraction \(f_r\) of
+For assumed aquifer response area $A_a$ in hectares and fraction $f_r$ of
 potential recharge that reaches the aquifer, effective recharge is
-\[
+
+```math
 R_t^{\mathrm{gw}} =
 0.01\,A_a\,f_r\,Q_t^{\mathrm{potential}}\quad\text{ML/day}.
-\]
+```
+
 The annual or January–May net groundwater volume is converted to a
-head-equivalent balance using specific yield \(S_y\):
-\[
+head-equivalent balance using specific yield $S_y$:
+
+```math
 \Delta h =
 \frac{1000\left(\sum R_t^{\mathrm{gw}}-\sum W_t^{\mathrm{gw}}\right)}
 {10{,}000\,A_a\,S_y}\quad\text{m}.
-\]
+```
+
 Positive values indicate a rise-equivalent; negative values indicate a
 drawdown-equivalent. These are balance equivalents, not modeled absolute
 water levels. No initial water-table depth is assumed.
@@ -327,8 +330,9 @@ The sensitivity grid uses infiltration caps **30, 50, and 100 mm/day**,
 catchment areas **5, 25, and 100 ha**, capture fractions **0.2, 0.5, and
 0.8**, aquifer areas **10, 50, and 120 ha**, recharge fractions **0.1, 0.3,
 and 0.5**, and specific yields **0.10, 0.25, and 0.35**. The value
-\(S_y=0.25\) is the literature-based reference; the remaining bounds are
-analyst-selected scenarios, not local measurements.
+$S_y=0.25$ is an analyst-selected scenario reference, not a local
+measurement or calibrated parameter; the remaining bounds are scenario
+choices as well.
 The reservoir starts empty at the beginning of 1980 and carries storage
 between years. For accounting, the reservoir catchment and aquifer response
 area are treated as separate footprints; their real overlap and runoff
@@ -341,7 +345,7 @@ The six three-value ranges form 729 parameter combinations for each of the
 46 weather years, giving 33,534 annual rows in the results CSV.
 Most figures use the reference case: 50 mm/day cap, 25 ha catchment,
 50% runoff capture, 50 ha aquifer area, 30% recharge fraction, and
-\(S_y=0.25\). The head-equivalent comparison varies aquifer area and specific
+$S_y=0.25$. The head-equivalent comparison varies aquifer area and specific
 yield; the reservoir comparison also includes a 100 ha catchment with 80%
 capture.
 
@@ -400,22 +404,17 @@ site-specific depletion rate.
 
 The results depend on the chosen threshold, the historical sample, and
 placeholder bucket-model parameters. Daily rainfall cannot resolve
-within-day storm intensity or infiltration. The extended scripts compare
-clustered and declustered fits, but an expectation-maximization model for
-storm occurrence is not implemented. Independent validation against gauge
-data and calibrated local soil parameters would be needed before using the
-results for operational water planning.
+within-day storm intensity or infiltration. Independent validation against
+gauge data and calibrated local soil parameters would be needed before using
+the results for operational water planning.
 
 ## Groundwater context and next steps
 
-While reading about local laterite hydrology, I came across a Karnataka
-groundwater assessment reporting infiltration rates of **6–30 mm/hour** for
-lateritic soils in Dakshina Kannada. This is a regional, hourly reference,
-not a Surathkal measurement, and it cannot be substituted directly for the
-model's daily cap. The current model uses daily rainfall, so it cannot
-distinguish 50 mm falling in one hour from the same amount spread over ten
-hours, even though the runoff may differ. Local rainfall-runoff observations
-would be needed to calibrate a site-specific value.
+The model has no site-calibrated infiltration or runoff threshold for
+Surathkal. A daily rainfall total cannot distinguish 50 mm falling in one
+hour from the same amount spread over ten hours, even though the resulting
+runoff may differ. Local subdaily rainfall and rainfall-runoff observations
+would be needed to calibrate a site-specific rule.
 
 The model's 50 mm/day rule makes runoff begin above 50 mm/day by definition.
 The modeled runoff/recharge crossover near 100 mm/day also follows from the
@@ -434,31 +433,13 @@ The bucket's drainage below the root zone is **potential recharge**, not
 water confirmed to have reached an aquifer. The exploratory balance applies
 an assumed fraction of it but does not model lateral drainage or natural
 groundwater discharge. The public Surathkal CGWB record is described above;
-it is not currently ingested. NITK campus-gauge rainfall and the Surathkal
-observation-well study by Raghavendra and Deka (2015) are potential local
-references. Stronger depletion estimates would require well levels
-overlapping with the daily weather period, actual pumping records, and
-estimates of natural discharge.
+it is not currently ingested. Stronger depletion estimates would require
+well levels overlapping with the daily weather period, actual pumping
+records, and estimates of natural discharge.
 
-While looking into local groundwater modelling, I also came across the
-following literature-based values listed as preliminary aquifer-model inputs:
-
-| Parameter | Value found | Cited source |
-| :--- | :--- | :--- |
-| Approximate aquifer depth | 15–25 m below ground level | CGWB |
-| Specific yield | 0.25 | Mahesha (2012) |
-| Effective porosity | 0.30 | Mahesha (2012) |
-| Hydraulic conductivity, upper layer | 20 m/day | Priyanka & Mohan Kumar (2019) |
-| Hydraulic conductivity, basal layer | 7 m/day | Priyanka & Mohan Kumar (2019) |
-
-These are not direct field measurements representative of the whole
-Surathkal aquifer. I use the specific-yield estimate of **0.25** only as the
-reference point in the exploratory scenario, with a sensitivity range; it
-is not a site-calibrated value. The approximate depth, effective porosity,
-and hydraulic conductivity values remain unused. I have kept the main
-analysis to stochastic rainfall and a simple root-zone bucket rather than
-adding aquifer processes that I cannot yet justify or calibrate. The
-exploratory balance makes its extra assumptions explicit, but it does not
-turn them into field evidence.
+The specific-yield value of **0.25** is an analyst-selected scenario
+reference, not a local measurement or calibrated parameter. The sensitivity
+range shows how this assumption affects the head-equivalent balance; no
+additional aquifer-flow parameters are used.
 
 
